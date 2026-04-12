@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Complaints Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-container">
+    <div class="login-box">
+        <div class="login-header">
+
+            <h1>Seshadri Rao Gudlavalleru Engineering College</h1>
+            <h1>Hostel Complaints</h1>
+            <p>Manage your hostel issues efficiently</p>
+        </div>
+
+        <form id="authForm">
+
+            <!-- HOSTEL SELECTION (REQUIRED → decides DATABASE) -->
+            <div class="form-group">
+                <label>Hostel <span style="color:red">*</span></label>
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" id="hostelBoys" name="hostel" value="BOYS" required>
+                        <label for="hostelBoys" class="role-label">Boys Hostel</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" id="hostelGirls" name="hostel" value="GIRLS" required>
+                        <label for="hostelGirls" class="role-label">Girls Hostel</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROLE SELECTION (REQUIRED → student/admin table logic) -->
+            <div class="form-group" id="roleGroup">
+                <label>Role <span style="color:red">*</span></label>
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" id="roleStudent" name="role" value="student" required>
+                        <label for="roleStudent" class="role-label">Student</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" id="roleAdmin" name="role" value="admin" required>
+                        <label for="roleAdmin" class="role-label">Admin</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENT ID (required only when student is chosen) -->
+            <div class="form-group" id="studentIdGroup">
+                <label for="studentId">Student ID <span style="color:red">*</span></label>
+                <input
+                        type="text"
+                        id="studentId"
+                        name="studentId"
+                        placeholder="Enter your Student ID"
+                        pattern="[A-Za-z0-9]+"
+                        title="Student ID must be alphanumeric"
+                >
+            </div>
+
+            <!-- ADMIN ID (required only when admin is chosen) -->
+            <div class="form-group" id="adminIdGroup">
+                <label for="adminId">Admin ID <span style="color:red">*</span></label>
+                <input
+                        type="text"
+                        id="adminId"
+                        name="adminId"
+                        placeholder="Enter your Admin ID"
+                        pattern="[A-Za-z0-9]+"
+                        title="Admin ID must be alphanumeric"
+                >
+            </div>
+
+            <!-- PASSWORD (ALWAYS REQUIRED) -->
+            <div class="form-group">
+                <label for="password">Password <span style="color:red">*</span></label>
+                <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="6"
+                        required
+                        placeholder="Enter your password"
+                >
+            </div>
+
+            <!-- SUBMIT -->
+            <button type="submit" id="loginBtn">
+                Sign In
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="studentDashboard" class="dashboard">
+    <div class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-title">Student Dashboard</div>
+        </div>
+        <div class="navbar-right">
+            <div class="profile">
+                <button class="profile-btn" aria-haspopup="true" aria-expanded="false"><span class="initial" aria-hidden="true"></span></button>
+                <div class="profile-dropdown" role="menu" aria-hidden="true">
+
+                    <div class="profile-body">
+                        <div class="profile-meta">
+                            <div class="profile-name name">Student</div>
+                            <div class="profile-id id">STU001</div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="change-password-btn profile-action primary">Change Password</button>
+                            <button class="logout-action profile-action primary">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="stats-grid">
+            <div class="stat-card" onclick="setStudentStatusFilter('ALL')">
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="studentTotalComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setStudentStatusFilter('open')">
+                <div class="stat-label">Open</div>
+                <div class="stat-value" style="color: var(--status-open);" id="studentOpenComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setStudentStatusFilter('in-progress')">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" style="color: var(--status-progress);" id="studentProgressComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setStudentStatusFilter('resolved')">
+                <div class="stat-label">Resolved</div>
+                <div class="stat-value" style="color: var(--status-resolved);" id="studentResolvedComplaints">0</div>
+            </div>
+        </div>
+
+        <div class="student-dashboard">
+            <div class="sidebar">
+                <h3>Categories</h3>
+                <div class="sidebar-item active" data-category="all">All Complaints</div>
+                <div class="sidebar-item" data-category="wifi">Internet / WiFi</div>
+                <div class="sidebar-item" data-category="electricity">Electricity</div>
+                <div class="sidebar-item" data-category="water">Water Supply</div>
+                <div class="sidebar-item" data-category="maintenance">Maintenance</div>
+                <div class="sidebar-item" data-category="cleanliness">Cleanliness</div>
+                <div class="sidebar-item" data-category="washroom">Washroom</div>
+                <div class="sidebar-item" data-category="food">Food / Mess</div>
+                <div class="sidebar-item" data-category="noise">Noise</div>
+                <div class="sidebar-item" data-category="security">Security</div>
+                <div class="sidebar-item" data-category="room">Room Allocation</div>
+                <div class="sidebar-item" data-category="staff">Staff Behavior</div>
+                <div class="sidebar-item" data-category="other">Other</div>
+
+            </div>
+
+            <div>
+                <div class="complaint-form">
+                    <h2>File a New Complaint</h2>
+                    <form id="complaintForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="complaintTitle">Title</label>
+                                <input type="text" id="complaintTitle" placeholder="Brief title of your complaint" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="complaintCategory">Category</label>
+                                <select id="complaintCategory" required>
+                                    <option value="">Select a category</option>
+                                    <option value="WiFi">Internet / WiFi</option>
+                                    <option value="Electricity">Electricity</option>
+                                    <option value="Water">Water Supply</option>
+                                    <option value="Maintenance">Room Maintenance</option>
+                                    <option value="Cleanliness">Cleanliness</option>
+                                    <option value="Washroom">Washroom</option>
+                                    <option value="Food">Food / Mess</option>
+                                    <option value="Noise">Noise Issue</option>
+                                    <option value="Security">Security</option>
+                                    <option value="Room">Room Allocation</option>
+                                    <option value="Staff">Staff Behavior</option>
+                                    <option value="Other">Other</option>
+                                </select>
+
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="complaintDesc">Description</label>
+                            <textarea id="complaintDesc" placeholder="Describe your complaint in detail..." required></textarea>
+                        </div>
+
+                        <button type="submit" style="width: 100%;">Submit Complaint</button>
+                    </form>
+                </div>
+
+                <div class="complaints-container">
+
+                    <div class="complaints-header">
+                        <h2>Your Complaints</h2>
+                        <button id="studentHideToggleBtn" class="hide-btn">
+                            Hide My Complaints
+                        </button>
+                    </div>
+
+                    <div id="studentComplaints"></div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="dashboard">
+    <div class="navbar">
+        <div class="navbar-left admin-header">
+            <div class="navbar-title" id="adminDashboardTitle">
+                Admin Dashboard
+            </div>
+
+            <!-- ADMIN LANGUAGE TOGGLE (ADMIN ONLY) -->
+            <button id="adminLangToggleBtn" class="lang-btn">
+                తెలుగు
+            </button>
+        </div>
+
+        <div class="navbar-right">
+            <div class="profile">
+                <button class="profile-btn" aria-haspopup="true" aria-expanded="false"><span class="initial" aria-hidden="true"></span></button>
+                <div class="profile-dropdown" role="menu" aria-hidden="true">
+
+                    <div class="profile-body">
+                        <div class="profile-meta">
+                            <div class="profile-name name">Admin</div>
+                            <div class="profile-id id">ADM001</div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="change-password-btn profile-action primary">Change Password</button>
+                            <button class="logout-action profile-action primary">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="stats-grid">
+            <div class="stat-card" onclick="setAdminStatusFilter('ALL')">
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="adminTotalComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setAdminStatusFilter('open')">
+                <div class="stat-label">Open</div>
+                <div class="stat-value" style="color: var(--status-open);" id="adminOpenComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setAdminStatusFilter('in-progress')">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" style="color: var(--status-progress);" id="adminProgressComplaints">0</div>
+            </div>
+            <div class="stat-card" onclick="setAdminStatusFilter('resolved')">
+                <div class="stat-label">Resolved</div>
+                <div class="stat-value" style="color: var(--status-resolved);" id="adminResolvedComplaints">0</div>
+            </div>
+        </div>
+
+        <div class="admin-dashboard">
+            <div class="admin-controls">
+                <label style="font-size: 13px; font-weight: 500;">Filter by:</label>
+                <select id="adminStatusFilter" onchange="filterAdminComplaints()">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+                <select id="adminCategoryFilter" onchange="filterAdminComplaints()">
+                    <option value="">All Categories</option>
+                    <option value="wifi">Internet / WiFi</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="water">Water Supply</option>
+                    <option value="maintenance">Maintenance</option>
+                    <option value="cleanliness">Cleanliness</option>
+                    <option value="washroom">Washroom</option>
+                    <option value="food">Food / Mess</option>
+                    <option value="noise">Noise</option>
+                    <option value="security">Security</option>
+                    <option value="room">Room Allocation</option>
+                    <option value="staff">Staff Behavior</option>
+                    <option value="other">Other</option>
+                </select>
+
+            </div>
+
+            <div class="complaints-container">
+                <div class="complaints-header">
+                    <h2>All Complaints</h2>
+                    <button id="adminHideToggleBtn" class="hide-btn">
+                        Hide Resolved Complaints
+                    </button>
+
+                </div>
+                <div id="adminComplaints"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="complaintModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>Complaint Details</span>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+
+
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<!-- PASSWORD CHANGE MODAL -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>Change Password</span>
+            <button class="close-btn" onclick="closePasswordModal()">&times;</button>
+        </div>
+        <div style="padding: 10px 0;">
+            <div class="form-group">
+                <label for="oldPasswordInput">Old Password</label>
+                <input type="password" id="oldPasswordInput" placeholder="Enter old password">
+            </div>
+            <div class="form-group">
+                <label for="newPasswordInput">New Password</label>
+                <input type="password" id="newPasswordInput" placeholder="Enter new password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPasswordInput">Confirm New Password</label>
+                <input type="password" id="confirmPasswordInput" placeholder="Confirm new password">
+            </div>
+            <button onclick="changePassword()">Save Password</button>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE MODAL (centered, with backdrop) -->
+<div id="profileModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-content" style="max-width:420px; padding: 20px;">
+        <div class="modal-header">
+            <span>Profile</span>
+            <button class="close-btn" id="closeProfileModalBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="profile-modal-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div class="avatar-initial" style="width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;"></div>
+            <div style="text-align:center;">
+                <div class="profile-name" style="font-weight:700;font-size:18px;">Name</div>
+                <div class="profile-id" style="color:var(--text-secondary);font-size:13px;">ID</div>
+            </div>
+            <div style="display:flex;gap:10px;width:100%;margin-top:6px;">
+                <button id="changePasswordBtnModal" class="logout-btn" style="flex:1">Change Password</button>
+                <button id="logoutBtnModal" class="logout-btn" style="flex:1">Logout</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<!-- FOOTER (Dashboard only) -->
+<footer class="app-footer" id="appFooter">
+    <div class="footer-content">
+        <div class="footer-left">
+            <div class="footer-title">Hostel Complaints Manager</div>
+            <div class="footer-subtitle">
+                Efficiently managing hostel issues for students and admins
+            </div>
+        </div>
+
+        <div class="footer-right">
+            <span>© 2026</span>
+            <span class="footer-divider">|</span>
+            <span>Hostel Management System</span>
+        </div>
+    </div>
+</footer>
+
+
+
+</body>
+</html>
